@@ -5,13 +5,15 @@ from pathlib import Path
 
 from file.document import FileError
 from playlist_organizer.adapter import Adapter
-from playlist_organizer.index import FolderIndex, GenreIndex, PlaylistIndex
+from playlist_organizer.index import (
+    AllIndex, FolderIndex, GenreIndex, PlaylistIndex
+)
 from playlist_organizer.organizer import Organizer
 from playlist_organizer.settings import MUSICBEE_GENRES, PURE_GENRES, env
 
 
 INDEXES = {index.name: index for index in (
-    FolderIndex(), GenreIndex(PURE_GENRES), PlaylistIndex())}
+    AllIndex(), FolderIndex(), GenreIndex(PURE_GENRES), PlaylistIndex())}
 
 
 def create_spotify(args: argparse.Namespace) -> Adapter:

@@ -171,6 +171,17 @@ Abstract. A way to classify tracks. `name` is used in `--index`.
 | `nested_views(tracks)` | **Abstract.** Only the deepest groups |
 | `_create_views(view_class, tracks, get_paths)` | Groups the tracks by the paths that `get_paths` gives, ignoring case. The most common spelling is used |
 
+## `playlist_organizer.index.all`
+
+### `AllIndex`
+
+From `Index`, with the name `all`.
+
+| Method | What it does |
+|--------|--------------|
+| `views(tracks)` | A single group with all the tracks |
+| `nested_views(tracks)` | The same group |
+
 ## `playlist_organizer.index.folder`
 
 ### `FolderIndex`
@@ -266,6 +277,15 @@ From `GenreView`: the tracks that have no other genre.
 | Member | What it does |
 |--------|--------------|
 | `name` | The one of the genre with ` (Pure)` |
+
+### `AllView`
+
+From `View`: all the tracks. `title` is its name.
+
+| Member | What it does |
+|--------|--------------|
+| `name` | `All in One Place` |
+| `folder(track)` | The name of the group, and inside it the folder of the album |
 
 ### `ListView`
 

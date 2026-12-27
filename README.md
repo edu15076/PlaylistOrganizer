@@ -100,14 +100,16 @@ isn't shown.
 When the result looks right, run the same command with `--apply`. A whole library can
 create hundreds of playlists, so use `--only` to begin with a few of them.
 
-## The two classifications
+## The classifications
 
 | `--index` | As playlists                                   | As folders                                       |
 |-----------|------------------------------------------------|--------------------------------------------------|
 | `folder`  | `Artist`<br>`Artist/(Year) Album`              | `Artists/Artist/(Year) Album/`                   |
 | `genre`   | `Genre`<br>`Genre/Subgenre`<br>`Genre/Subgenre (Pure)` | `Genres/Genre/Subgenre/Artist/(Year) Album/` |
+| `all`     | `All in One Place`, with every track           | `Playlists/All in One Place/Artist/(Year) Album/` |
 
-* Both are used when `--index` isn't given.
+* `folder` and `genre` are used when `--index` isn't given. To also have all the tracks together,
+  use `--index folder genre all`.
 * Folders go as deep as your tags do, and a file is only placed in the deepest ones.
   Playlist names have only the main genre and the subgenre, as in `Metal/Deathcore`, and a
   parent playlist has all the tracks of its subgenres.
@@ -307,7 +309,7 @@ missing:
 |-----|---------|
 | `partial` | `true`, the default: the groups only receive tracks, and `(Pure)` ones aren't made. `false`: the file is the whole library, so tracks that aren't in it are **removed** from the groups |
 | `folders` | Where the groups of each `index` go. `only` has the main genres that are accepted. The first folder that accepts a group is used |
-| `indexes` | As in `[folder, genre]`: these groups are made even when they fit no folder. Without it, they are left out |
+| `indexes` | As in `[folder, genre, all]`: these groups are made even when they fit no folder. Without it, they are left out |
 | `names` | `artist`, `album`, `incomplete`, `genre`, `subgenre` and `pure`. A `/` makes a folder on the computer |
 | `genres` | The genre tree. MusicBee is used for the genres that aren't in it |
 | `playlists` | Playlists as they are. `folder` is optional |
@@ -339,7 +341,7 @@ python -m playlist_organizer --target {file,local,spotify,tidal} [options]
 |-------------|-----------------|--------------------------------------------------------------|
 | `--target`  | Required        | Where the result is written                                  |
 | `--source`  | `local`         | Where the tracks and their genres are read                   |
-| `--index`   | `folder genre`  | `folder`, `genre` or `playlist`. A file also uses `playlist` by default |
+| `--index`   | `folder genre`  | `folder`, `genre`, `all` or `playlist`. A file also uses `playlist` by default |
 | `--only`    | `*`             | Only the groups with this name. `*` matches any text         |
 | `--apply`   | Off             | Really writes                                                |
 | `--library` | `MUSIC_LIBRARY` | Computer: folder of your music                               |

@@ -2,12 +2,12 @@ import re
 from collections.abc import Iterator, Mapping
 from dataclasses import fields
 
-from playlist_organizer.index import FolderIndex, GenreIndex
+from playlist_organizer.index import AllIndex, FolderIndex, GenreIndex
 from playlist_organizer.naming import Naming
 
 
 VERSION = 1
-INDEXES = (FolderIndex.name, GenreIndex.name)
+INDEXES = (AllIndex.name, FolderIndex.name, GenreIndex.name)
 ISRC = re.compile(r"[A-Z]{2}[A-Z0-9]{3}\d{7}")
 
 type Error = tuple[int, str]  # Line and message

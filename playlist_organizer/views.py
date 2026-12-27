@@ -112,6 +112,19 @@ class PureGenreView(GenreView):
         return super().name + self.naming.pure
 
 
+class AllView(View):
+    """All the tracks together"""
+    category = "Playlists"
+    title = "All in One Place"
+
+    @property
+    def name(self) -> str:
+        return self.title
+
+    def folder(self, track: Track) -> tuple[str, ...]:
+        return (self.title,) + self._album_folder(track)
+
+
 class ListView(View):
     """A playlist copied as it is, with its own order"""
     category = "Playlists"

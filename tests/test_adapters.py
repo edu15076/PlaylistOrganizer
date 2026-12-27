@@ -4,7 +4,7 @@ import pytest
 
 from local.adapter import LocalAdapter
 from local.writer import WriteMode
-from playlist_organizer.index import FolderIndex, GenreIndex
+from playlist_organizer.index import AllIndex, FolderIndex, GenreIndex
 from playlist_organizer.organizer import Organizer
 from playlist_organizer.writer import ServiceWriter
 from tests.conftest import create_flac
@@ -261,3 +261,13 @@ def test_without_pure_genres(service):
     state.add_playlist("b", "process=True tags=Metal{Black}", ["2"])
     organize(adapter, adapter, GenreIndex(has_pure=False))
     assert not [name for name in state.names() if "Pure" in name]
+
+
+def test_all_the_tracks_together(local, tidal, tidal_session, tmp_path):
+    organize(local, tidal, AllIndex())
+    assert tidal_session.names() == {"All in One Place": ["1", "2", "3"]}
+    assert organize(local, tidal, AllIndex())["All in One Place"].added == 0
+
+    organize(local, local, AllIndex())
+    assert (tmp_path / "output" / "Playlists" / "All in One Place" / "Death"
+            / "(1991) Human" / "1. Flattening.flac").exists()

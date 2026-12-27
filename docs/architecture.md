@@ -70,6 +70,7 @@ flowchart LR
 | FR14 | Choose the groups by name | `--only` | `test_only_reads_the_chosen_playlists` |
 | FR15 | Create a playlist for each new album saved in TIDAL | `SavedAlbums` | `test_new_albums`, `test_owned_album_is_not_new` |
 | FR16 | Show the folder of each TIDAL playlist that is in none | `pending_moves` | `test_folder_of`, `test_pending_moves` |
+| FR17 | Put all the tracks in a single group | `AllIndex` | `test_all_the_tracks_together` |
 
 ### Non-functional requirements
 
@@ -356,6 +357,8 @@ classDiagram
         +nested_views(tracks)* list~View~
     }
     class FolderIndex
+    class AllIndex
+    class AllView
     class GenreIndex {
         -_has_pure bool
     }
@@ -391,12 +394,15 @@ classDiagram
         +genre_parts(path) tuple
     }
     Index <|-- FolderIndex
+    Index <|-- AllIndex
     Index <|-- GenreIndex
     View <|-- ArtistView
     View <|-- AlbumView
     View <|-- GenreView
     GenreView <|-- PureGenreView
     View <|-- ListView
+    AllIndex ..> AllView : creates
+    View <|-- AllView
     FolderIndex ..> ArtistView : creates
     FolderIndex ..> AlbumView : creates
     GenreIndex ..> GenreView : creates

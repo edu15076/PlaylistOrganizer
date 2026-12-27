@@ -1,9 +1,9 @@
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from playlist_organizer.index import FolderIndex, GenreIndex
+from playlist_organizer.index import AllIndex, FolderIndex, GenreIndex
 from playlist_organizer.naming import Naming
-from playlist_organizer.views import GenreView, PureGenreView, View
+from playlist_organizer.views import AllView, GenreView, PureGenreView, View
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,8 @@ class FolderRule:
 
 
 def index_of(view: View) -> str:
+    if isinstance(view, AllView):
+        return AllIndex.name
     return GenreIndex.name if isinstance(view, GenreView) else FolderIndex.name
 
 
