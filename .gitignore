@@ -1,0 +1,20 @@
+# Keys and logins
+.env
+.cache
+.tidal_cache
+
+# Personal data
+backups/
+versions.json
+*.ipynb
+
+# Code from before the refactor, that nothing uses
+playlist_organizer/spotify.py
+playlist_organizer/outdated/
+playlist_organizer/metadata/outdated/
+
+# Tools
+.idea/
+.venv/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,6 @@
+django-environ
+tinytag>=2.0
+ruamel.yaml
+requests
+spotipy>=2.26
+pytest
