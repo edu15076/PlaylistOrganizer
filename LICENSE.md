@@ -1,3 +1,5 @@
+Required Notice: Copyright (c) 2026 Eduardo Costa de Souza (https://github.com/edu15076/PlaylistOrganizer)
+
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
