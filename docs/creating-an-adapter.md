@@ -15,6 +15,7 @@ file. It needs no account, so you can run it and then replace each part with you
 * [5. The adapter](#5-the-adapter)
 * [6. Add it to the command line](#6-add-it-to-the-command-line)
 * [7. Test it](#7-test-it)
+* [Optional behavior](#optional-behavior)
 * [Places that aren't a playlist service](#places-that-arent-a-playlist-service)
 * [Checklist](#checklist)
 
@@ -28,7 +29,8 @@ file. It needs no account, so you can run it and then replace each part with you
 | Writer  | Finds tracks, and creates and changes playlists     | `ServiceWriter`                  |
 | Adapter | Puts the reader and the writer together             | `Adapter`                        |
 
-In the code, a playlist is a *container*.
+In the code, a playlist is a *container*. The class diagrams are in
+[Architecture](architecture.md#class-diagrams), and each method is in the [reference](reference.md).
 
 The example has this structure:
 
@@ -268,7 +270,7 @@ class JsonWriter(ServiceWriter):
 
     def _find_by_isrc(self, isrcs: list[str]) -> dict[str, dict[str, str]]:
         return {
-            track["isrc"]: {track["id"]: track["album"]}
+            track["isrc"]: {track["id"]: track["album"]["title"]}
             for track in self._client.all_tracks() if track["isrc"] in isrcs
         }
 
@@ -370,6 +372,7 @@ def create_json(args: argparse.Namespace) -> Adapter:
 
 
 ADAPTERS = {
+    "file": create_file,
     "json": create_json,
     "local": create_local,
     "spotify": create_spotify,
@@ -408,13 +411,27 @@ python -m pytest
 Before the first `--apply` in a real account, run without it and use `--only` to choose a
 single playlist.
 
+## Optional behavior
+
+Most adapters don't need any of these. Each one has a default in the base class:
+
+| To | Change | Example |
+|----|--------|---------|
+| Say that the tracks are only a part of the groups, so that nothing is removed | `is_partial` in the adapter | `file/adapter.py` |
+| Use other classifications without `--index` | `default_indexes` in the adapter | `file/adapter.py` |
+| Choose which groups are made, their folders or their names | `select()` in the adapter | `file/adapter.py` |
+| Keep the ids that were found in the target | `remember()` in the adapter | `file/adapter.py` |
+| Warn about items that are no longer available | `_items_count()` in the reader | `tidal/reader.py` |
+| Change the raw data before it is parsed | `_pre_parse()` in the parser | `playlist_organizer/parser/parsers.py` |
+
 ## Places that aren't a playlist service
 
 If your target isn't made of playlists, use `Reader` and `Writer` directly instead of
 `ServiceReader` and `ServiceWriter`, as `local/` does:
 
 * `Reader` needs `tracks()`, which returns a `TracksManager`. Use `self._parse_track(raw)` to
-  create each track.
+  create each track. If the place has playlists, also write `playlists(accepts)`, which gives a
+  `Playlist` for each accepted name, as `file/reader.py` does.
 * `Writer` needs `write(views, dry_run)`, which gives a `WriteResult` for each view.
 * If the target has folders inside folders, set `_is_nested = True` in the adapter. It then
   receives only the deepest groups, and `view.location or view.category` with

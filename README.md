@@ -8,6 +8,7 @@ independent. For example, the genres you keep in your local files can organize y
 playlists. Everything can also be kept in a [text file](#organization-file) that you edit and take
 from one service to another.
 
+* [What you can do](#what-you-can-do)
 * [Installation](#installation)
 * [First run](#first-run)
 * [Your computer](#your-computer)
@@ -15,10 +16,27 @@ from one service to another.
 * [Spotify](#spotify)
 * [Organization file](#organization-file)
 * [Command reference](#command-reference)
+* [Settings](#settings)
 * [How playlists are controlled](#how-playlists-are-controlled)
 * [Troubleshooting](#troubleshooting)
 * [Development](#development)
 * [License](#license)
+
+## What you can do
+
+| I want to | Command | More |
+|-----------|---------|------|
+| Organize TIDAL with the genres of my computer | `python -m playlist_organizer --target tidal` | [TIDAL](#tidal) |
+| The same in Spotify | `python -m playlist_organizer --target spotify` | [Spotify](#spotify) |
+| Organize my files in folders | `python -m playlist_organizer --target local --output D:/MusicOrganized` | [Your computer](#your-computer) |
+| Take playlists from one service to another | `python -m playlist_organizer --source tidal --target spotify --index playlist` | [Organization file](#organization-file) |
+| Save my library in a text file | `python -m playlist_organizer --target file --file library.yaml` | [Organization file](#organization-file) |
+| Use a file that I edited | `python -m playlist_organizer --source file --file library.yaml --target tidal` | [Organization file](#organization-file) |
+| Listen to new albums before classifying them | `python -m tidal.albums new` | [New albums](#new-albums) |
+| Know the TIDAL folder of each playlist | `python -m tidal.folders` | [Folders](#folders) |
+
+None of these commands writes anything: they only show the result. Add `--apply` to the ones that
+write, which are all but the last.
 
 ## Installation
 
@@ -33,7 +51,16 @@ copy .env.example .env
 ```
 
 Fill in `.env`, not `.env.example`: the first is ignored by git, the second is not. You
-only need the values of the services you use.
+only need the values of the services you use, that are in [Settings](#settings).
+
+If PowerShell refuses to run `Activate.ps1`, skip that line and write `.venv\Scripts\python` instead
+of `python` in every command.
+
+To check that everything is installed, see the options:
+
+```powershell
+python -m playlist_organizer --help
+```
 
 ## First run
 
@@ -41,16 +68,19 @@ only need the values of the services you use.
 would do, so start there:
 
 ```powershell
-python -m playlist_organizer --source local --target tidal --only "Metal/Metalcore*"
+python -m playlist_organizer --target local --output D:/MusicOrganized --only "Metal/Metalcore*"
 ```
 
-Each line of the result is a playlist, or a folder on the computer:
+It needs `MUSIC_LIBRARY` in `.env` and the genres of [MusicBee](#your-computer), but no account. Each
+line of the result is a folder, or a playlist when the target is a service:
 
 ```
     link  Genres/Metal/Metalcore  (+27)
     link  Genres/Metal/Metalcore/Deathcore  (+12)
+    link  Genres/Metal/Metalcore/Deathcore/Symphonic Deathcore  (+10)
+    link  Genres/Metal/Metalcore/Melodic Metalcore  (+21)
 
-2 groups, nothing was written (use --apply to write)
+4 groups, nothing was written (use --apply to write)
 ```
 
 | Part                       | Meaning                                                        |
@@ -333,6 +363,30 @@ python -m playlist_organizer --source spotify --target tidal
 `--only` uses the playlist name. On the computer, don't include the `Artists/` or `Genres/`
 that appears in the result.
 
+## Settings
+
+These are the values of `.env`:
+
+| Name | Needed for | Meaning |
+|------|------------|---------|
+| `MUSIC_LIBRARY` | Computer | Folder of your music. `--library` replaces it |
+| `MUSICBEE_GENRES` | Optional | File with the genre tree. By default, the one of your MusicBee |
+| `PURE_GENRES` | Optional | `False` to not create the `(Pure)` playlists. `True` by default |
+| `TIDAL_CLIENT_ID` | TIDAL | From the [TIDAL dashboard](https://developer.tidal.com/dashboard) |
+| `TIDAL_REDIRECT_URI` | TIDAL | The same address as in the dashboard |
+| `SPOTIFY_CLIENT_ID` | Spotify | From the [Spotify dashboard](https://developer.spotify.com/dashboard) |
+| `SPOTIFY_CLIENT_SECRET` | Spotify | From the same place |
+| `SPOTIFY_REDIRECT_URI` | Spotify | The same address as in the dashboard |
+
+These ones change what is written in the description of the new playlists. The values are explained
+in [How playlists are controlled](#how-playlists-are-controlled):
+
+| Albums | Artists and genres | Default |
+|--------|--------------------|---------|
+| `PARSED_ALBUM_ACTION` | `PARSED_PLAYLIST_ACTION` | `override` |
+| `PARSED_ALBUM_PROCESS` | `PARSED_PLAYLIST_PROCESS` | `True` |
+| `PARSED_ALBUM_OVERRIDE_METADATA` | `PARSED_PLAYLIST_OVERRIDE_METADATA` | `False` |
+
 ## How playlists are controlled
 
 The program keeps its data in the playlist description:
@@ -391,6 +445,7 @@ When a track only exists there in another version, choose it in `versions.json`,
 | The login page opens with an error about the client | The client ID is empty or wrong in `.env` |
 | TIDAL shows error `11102` when logging in | The redirect URI in the dashboard is probably different from the one in `.env` |
 | `Active premium subscription required` | The owner of the Spotify app needs Premium. After subscribing, it can take a few hours |
+| `No such file or directory: ...Genres.txt` | MusicBee isn't installed in this user. Set `MUSICBEE_GENRES` to a file as in [Your computer](#your-computer) |
 | `Links only work in the same drive` | Use `--mode copy`, or an `--output` in the drive of the library |
 | `The output can't be inside the library` | Choose another `--output` |
 | A playlist appears as `keep` | It has no `action` in the description, or none of its tracks was found |
@@ -412,7 +467,11 @@ source Adapter -> Reader -> Parser -> Track -> Index -> View -> Writer -> target
 | `file/`                         | The same for the organization file, and its validation |
 | `tests/`                        | Tests that use services in memory, with no account    |
 
-To support another service, see [Creating an adapter](docs/creating-an-adapter.md).
+| Document | Contents |
+|----------|----------|
+| [Architecture](docs/architecture.md) | Requirements, use cases, class diagrams, rules and decisions |
+| [Reference](docs/reference.md) | Every class and method |
+| [Creating an adapter](docs/creating-an-adapter.md) | How to support another service, step by step |
 
 ```powershell
 python -m pytest
